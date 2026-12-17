@@ -15,9 +15,9 @@ jobs:
 
       - name: Unzip project
         run: |
-          unzip -o Artiva_Explorer_DevShell.zip
+          unzip -o *.zip
           cp -a Artiva_Explorer_DevShell/. .
-          rm -rf Artiva_Explorer_DevShell Artiva_Explorer_DevShell.zip
+          rm -rf Artiva_Explorer_DevShell *.zip
 
       - name: Commit extracted files
         run: |
