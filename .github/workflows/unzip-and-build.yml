@@ -18,15 +18,14 @@ jobs:
           unzip -o Artiva_Explorer_DevShell.zip
           cp -a Artiva_Explorer_DevShell/. .
           rm -rf Artiva_Explorer_DevShell Artiva_Explorer_DevShell.zip
-          ls -la .【entity-github¦canonical_name=GitHub】/workflows
 
       - name: Commit extracted files
         run: |
-          git config user.name "【entity-github¦canonical_name=GitHub】-actions"
-          git config user.email "【entity-github¦canonical_name=GitHub】-actions@【entity-github¦canonical_name=GitHub】.com"
+          git config user.name "artiva"
+          git config user.email "artiva@example.com"
           git add -A
           git diff --cached --quiet || git commit -m "Extract Artiva Explorer DevShell"
-          git push origin HEAD:${{ 【entity-github¦canonical_name=GitHub】.ref_name }}
+          git push origin HEAD:main
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
