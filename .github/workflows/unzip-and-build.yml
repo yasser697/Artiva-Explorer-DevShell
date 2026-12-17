@@ -1,49 +1,48 @@
-name: Unzip and Build
+name: Build Artiva Explorer DevShell Direct
 
 on:
+  push:
+    branches: [ "main", "master" ]
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip project
+      - name: Extract zip to temp build folder
         run: |
-          unzip -o *.zip
-          cp -a Artiva_Explorer_DevShell/. .
-          rm -rf Artiva_Explorer_DevShell *.zip
-          rm -f .*/workflows/build-dev-shell.yml
-
-      - name: Commit extracted files
-        run: |
-          git config user.name "artiva"
-          git config user.email "artiva@example.com"
-          git add -A
-          git diff --cached --quiet || git commit -m "Extract Artiva Explorer DevShell"
-          git push origin HEAD:main
+          mkdir -p "${{ runner.temp }}/artiva_build"
+          unzip -q ArtivaExplorerDevShell.zip -d "${{ runner.temp }}/artiva_build"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
           java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.7'
+      - name: Set up Gradle Wrapper if missing
+        run: |
+          PROJECT_DIR="${{ runner.temp }}/artiva_build/Artiva_Explorer_DevShell"
+          cd "$PROJECT_DIR"
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x ./gradlew
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace
+      - name: Build APK directly from extracted temp folder
+        run: |
+          PROJECT_DIR="${{ runner.temp }}/artiva_build/Artiva_Explorer_DevShell"
+          cd "$PROJECT_DIR"
+          ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Artiva_Explorer_DevShell_APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ArtivaExplorerDevShell-apk
+          path: ${{ runner.temp }}/artiva_build/Artiva_Explorer_DevShell/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
