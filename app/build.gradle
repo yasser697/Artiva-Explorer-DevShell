@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.artiva.explorer.dev'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.artiva.explorer.dev"
+        minSdk 26
+        targetSdk 34
+        versionCode 3
+        versionName "2.1-dev"
+    }
+
+    signingConfigs {
+        debug {
+            storeFile file('../artiva-dev.keystore')
+            storePassword 'artiva123'
+            keyAlias 'artiva'
+            keyPassword 'artiva123'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
