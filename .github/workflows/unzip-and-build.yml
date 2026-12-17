@@ -19,6 +19,13 @@ jobs:
           unzip -q ArtivaExplorerDevShell.zip -d "${{ runner.temp }}/artiva_build"
           ls -la "${{ runner.temp }}/artiva_build"
 
+      - name: Patch MainActivity.java Context bug
+        run: |
+          FILE="${{ runner.temp }}/artiva_build/Artiva_Explorer_DevShell/app/src/main/java/com/artiva/explorer/dev/MainActivity.java"
+          sed -i 's/Settings\.canDrawOverlays(this)/Settings.canDrawOverlays(MainActivity.this)/g' "$FILE"
+          sed -i 's/Settings\.System\.canWrite(this)/Settings.System.canWrite(MainActivity.this)/g' "$FILE"
+          grep -n -E "canDrawOverlays|canWrite" "$FILE" || true
+
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
