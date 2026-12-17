@@ -18,6 +18,7 @@ jobs:
           unzip -o *.zip
           cp -a Artiva_Explorer_DevShell/. .
           rm -rf Artiva_Explorer_DevShell *.zip
+          rm -f .*/workflows/build-dev-shell.yml
 
       - name: Commit extracted files
         run: |
