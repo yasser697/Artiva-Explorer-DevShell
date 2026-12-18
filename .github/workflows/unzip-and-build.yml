@@ -37,7 +37,7 @@ jobs:
           PROJECT_DIR="${{ runner.temp }}/artiva_build/Artiva_Explorer_DevShell"
           cd "$PROJECT_DIR"
           if [ ! -f "./gradlew" ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin
+            gradle wrapper --gradle-version 8.7 --distribution-type bin --no-validate-url
           fi
           chmod +x ./gradlew
 
