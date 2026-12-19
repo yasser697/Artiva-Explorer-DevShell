@@ -19,6 +19,41 @@ jobs:
           unzip -q ArtivaExplorerDevShell.zip -d "${{ runner.temp }}/artiva_build"
           ls -la "${{ runner.temp }}/artiva_build"
 
+      - name: Use Google mirror for Maven Central
+        run: |
+          PROJECT_DIR="${{ runner.temp }}/artiva_build/Artiva_Explorer_DevShell"
+          python3 - "$PROJECT_DIR" <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+          patched_total = 0
+          found = False
+          for name in ("settings.gradle", "settings.gradle.kts"):
+              p = root / name
+              if not p.exists():
+                  continue
+              found = True
+              s = p.read_text(encoding="utf-8")
+              if mirror in s:
+                  print(name + ": mirror already present")
+                  patched_total += s.count(mirror)
+                  continue
+              if name.endswith(".kts"):
+                  content = 'maven { url = uri("' + mirror + '") }'
+              else:
+                  content = "maven { url '" + mirror + "' }"
+              s2, n = re.subn(r"(?m)^([ \t]*)mavenCentral\(\)[ \t]*$", lambda m: m.group(1) + content + "\n" + m.group(0), s)
+              if n:
+                  p.write_text(s2, encoding="utf-8")
+                  patched_total += n
+                  print(name + ": patched " + str(n))
+          if not found:
+              raise SystemExit("settings.gradle not found in " + str(root))
+          if patched_total == 0:
+              raise SystemExit("mavenCentral() not found; mirror was not added")
+          PY
+          grep -n -B2 -A2 "maven-central.storage" "$PROJECT_DIR"/settings.gradle* || true
+
       - name: Patch MainActivity.java Context bug
         run: |
           FILE="${{ runner.temp }}/artiva_build/Artiva_Explorer_DevShell/app/src/main/java/com/artiva/explorer/dev/MainActivity.java"
